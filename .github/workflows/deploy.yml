@@ -24,6 +24,11 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      # Catch build/runtime breakage that typecheck misses. Like the Docker
+      # build, this needs no database; the secret is a throwaway placeholder.
+      - run: pnpm build
+        env:
+          PAYLOAD_SECRET: ci-build-placeholder
 
   deploy:
     needs: lint
