@@ -1,0 +1,66 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "group:allNonMajor",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "timezone": "Europe/Helsinki",
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 5,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null,
+    "labels": ["security"]
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
+  "packageRules": [
+    {
+      "description": "Hold new npm releases for 3 days, the window in which hijacked packages are usually caught",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Major database upgrades need a data migration: only on request from the Dependency Dashboard",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "mongo", "redis"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Node image upgrades in a PR of their own, not inside the weekly group",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["node"],
+      "groupName": "Node image"
+    },
+    {
+      "description": "Payload packages must share one version, so their major upgrades come in one PR",
+      "matchPackageNames": ["payload", "@payloadcms/**"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Payload"
+    },
+    {
+      "description": "Next.js and its ESLint config move together",
+      "matchPackageNames": ["next", "eslint-config-next", "@next/**"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Next.js"
+    },
+    {
+      "description": "React, React DOM and their types move together",
+      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "React"
+    },
+    {
+      "description": "Playwright packages must match each other",
+      "matchPackageNames": ["playwright", "playwright-core", "@playwright/test"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Playwright"
+    }
+  ]
+}
