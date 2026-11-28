@@ -29,6 +29,10 @@ jobs:
     needs: lint
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Serialize deploys: overlapping runs race on `docker compose up` on the VM
+    concurrency:
+      group: deploy-vm
+      cancel-in-progress: false
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
