@@ -56,7 +56,7 @@
     "geist": "^1.3.0",
     "google-auth-library": "11.3.4",
     "graphql": "16.15.0",
-    "lucide-react": "^0.562.0",
+    "lucide-react": "^1.0.0",
     "next": "15.5.29",
     "next-intl": "^4.7.0",
     "next-sitemap": "^4.2.3",
