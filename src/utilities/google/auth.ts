@@ -1,7 +1,4 @@
-import { google } from 'googleapis'
-
-/** googleapis re-exports the auth classes, so google-auth-library stays transitive. */
-type JWT = InstanceType<typeof google.auth.JWT>
+import { JWT } from 'google-auth-library'
 
 /**
  * Service account credentials for the Google APIs.
@@ -47,7 +44,7 @@ export const getGoogleAuth = (scopes: string[]): JWT => {
 
   const credentials = parseCredentials()
 
-  const auth = new google.auth.JWT({
+  const auth = new JWT({
     email: credentials.client_email,
     key: credentials.private_key,
     scopes,

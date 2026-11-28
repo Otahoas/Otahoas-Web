@@ -45,6 +45,11 @@
       "groupName": "Payload"
     },
     {
+      "description": "Payload declares graphql ^16.8.1 as a peer; stay on 16 until Payload supports 17",
+      "matchPackageNames": ["graphql"],
+      "allowedVersions": "<17"
+    },
+    {
       "description": "Next.js and its ESLint config move together",
       "matchPackageNames": ["next", "eslint-config-next", "@next/**"],
       "matchUpdateTypes": ["major"],

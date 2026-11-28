@@ -1,10 +1,10 @@
-import { google } from 'googleapis'
+import { calendar } from '@googleapis/calendar'
 
 import { getGoogleAuth } from './auth'
 
 const SCOPES = ['https://www.googleapis.com/auth/calendar']
 
-const getCalendarClient = () => google.calendar({ version: 'v3', auth: getGoogleAuth(SCOPES) })
+const getCalendarClient = () => calendar({ version: 'v3', auth: getGoogleAuth(SCOPES) })
 
 /**
  * The zone the form's dates and times are meant in.
