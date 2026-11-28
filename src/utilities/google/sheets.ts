@@ -1,10 +1,10 @@
-import { google } from 'googleapis'
+import { sheets } from '@googleapis/sheets'
 
 import { getGoogleAuth } from './auth'
 
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
 
-const getSheetsClient = () => google.sheets({ version: 'v4', auth: getGoogleAuth(SCOPES) })
+const getSheetsClient = () => sheets({ version: 'v4', auth: getGoogleAuth(SCOPES) })
 
 const getSpreadsheetId = (): string => {
   const id = process.env.GOOGLE_SHEETS_ID?.trim()

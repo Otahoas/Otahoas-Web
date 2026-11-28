@@ -1,10 +1,10 @@
-import { google } from 'googleapis'
+import { sheets } from '@googleapis/sheets'
 
 import { getGoogleAuth } from './auth'
 
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
 
-const getSheetsClient = () => google.sheets({ version: 'v4', auth: getGoogleAuth(SCOPES) })
+const getSheetsClient = () => sheets({ version: 'v4', auth: getGoogleAuth(SCOPES) })
 
 /**
  * The keyholder registry lives in its own spreadsheet, separate from the
