@@ -17,6 +17,7 @@ import * as migration_20261011_221229_add_overlap_warning from './20261011_22122
 import * as migration_20261011_223554_add_calendar_sync from './20261011_223554_add_calendar_sync'
 import * as migration_20261011_224532_add_general_calendar_setting from './20261011_224532_add_general_calendar_setting'
 import * as migration_20261019_194522_add_reservation_emails from './20261019_194522_add_reservation_emails'
+import * as migration_20261128_143422_payload_3_94 from './20261128_143422_payload_3_94'
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261019_194522_add_reservation_emails.up,
     down: migration_20261019_194522_add_reservation_emails.down,
     name: '20261019_194522_add_reservation_emails',
+  },
+  {
+    up: migration_20261128_143422_payload_3_94.up,
+    down: migration_20261128_143422_payload_3_94.down,
+    name: '20261128_143422_payload_3_94',
   },
 ]
