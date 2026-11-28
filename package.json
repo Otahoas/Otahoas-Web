@@ -55,7 +55,7 @@
     "googleapis": "^144.0.0",
     "graphql": "^16.8.2",
     "lucide-react": "^0.562.0",
-    "next": "15.4.11",
+    "next": "15.5.29",
     "next-intl": "^4.7.0",
     "next-sitemap": "^4.2.3",
     "payload": "3.94.2",
