@@ -8,12 +8,22 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/utilities/ui'
-import React, { useState } from 'react'
+import React, { useState, useSyncExternalStore } from 'react'
 
 import type { Theme } from './types'
 
 import { useTheme } from '..'
 import { themeLocalStorageKey } from './types'
+
+// The stored preference lives in localStorage, which only exists in the browser.
+// Reading it through useSyncExternalStore renders '' on the server and during
+// hydration, then the stored value, without a setState call inside an effect.
+const subscribeToStorage = (onChange: () => void) => {
+  window.addEventListener('storage', onChange)
+  return () => window.removeEventListener('storage', onChange)
+}
+const getStoredPreference = () => window.localStorage.getItem(themeLocalStorageKey) ?? 'auto'
+const getServerPreference = () => ''
 
 type Props = {
   triggerClassName?: string
@@ -21,7 +31,14 @@ type Props = {
 
 export const ThemeSelector: React.FC<Props> = ({ triggerClassName }) => {
   const { setTheme } = useTheme()
-  const [value, setValue] = useState('')
+  const storedValue = useSyncExternalStore(
+    subscribeToStorage,
+    getStoredPreference,
+    getServerPreference,
+  )
+  // Set once the user picks a theme here; until then show the stored preference
+  const [pickedValue, setValue] = useState<string | null>(null)
+  const value = pickedValue ?? storedValue
 
   const onThemeChange = (themeToSet: Theme & 'auto') => {
     if (themeToSet === 'auto') {
@@ -32,11 +49,6 @@ export const ThemeSelector: React.FC<Props> = ({ triggerClassName }) => {
       setValue(themeToSet)
     }
   }
-
-  React.useEffect(() => {
-    const preference = window.localStorage.getItem(themeLocalStorageKey)
-    setValue(preference ?? 'auto')
-  }, [])
 
   return (
     <Select onValueChange={onThemeChange} value={value}>

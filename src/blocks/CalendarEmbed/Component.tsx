@@ -21,10 +21,8 @@ export const CalendarEmbedBlock: React.FC<CalendarEmbedBlockProps> = (props) => 
 
   // Fetch calendar data when using combined calendars
   React.useEffect(() => {
-    if (!useCombinedCalendars) {
-      setCombinedCalendarUrl(null)
-      return
-    }
+    // combinedCalendarUrl is only read in combined mode, so nothing to reset here
+    if (!useCombinedCalendars) return
 
     const fetchCalendars = async () => {
       setLoading(true)

@@ -1,0 +1,9 @@
+# Which dependencies may run install (build) scripts. pnpm 11+ reads this only
+# from here, and fails the install on any dependency left unlisted.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  simple-git-hooks: true
+  unrs-resolver: true
+  '@parcel/watcher': false
+  '@swc/core': false
