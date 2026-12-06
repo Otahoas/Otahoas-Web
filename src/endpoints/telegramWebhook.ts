@@ -55,6 +55,46 @@ const telegramDisplayName = (from: TelegramCallbackQuery['from']): string => {
   return name || from.username || String(from.id)
 }
 
+/**
+ * Put the Telegram message into its decided state: the decision header and
+ * only the reopen button. Logs rather than throws, since the decision itself
+ * already stands by the time this runs.
+ */
+const showDecidedMessage = async (args: {
+  payload: Parameters<PayloadHandler>[0]['payload']
+  submission: AccessRequestSubmission
+  target: ReservationTarget
+  status: 'accepted' | 'declined'
+  decidedBy: string
+  decidedAt: Date
+  sheetFailed?: boolean
+  calendarFailed?: boolean
+  emailFailed?: boolean
+}): Promise<void> => {
+  const { payload, submission, target, ...decided } = args
+
+  if (!submission.telegramMessageId) {
+    return
+  }
+
+  const body = buildRequestMessage((submission.requestData ?? {}) as AccessRequestBody, target, {
+    overlapWarning: submission.overlapWarning,
+  })
+
+  const edited = await editTelegramMessage({
+    messageId: submission.telegramMessageId,
+    text: buildDecidedMessage({ body, ...decided }),
+    // Either outcome can be taken back by the committee, so both carry the
+    // reopen button.
+    replyMarkup: buildReopenKeyboard(submission.id),
+  })
+
+  // "message is not modified" just means it was already right.
+  if (!edited.success && !edited.error?.includes('message is not modified')) {
+    payload.logger.error(`Failed to edit Telegram message: ${edited.error}`)
+  }
+}
+
 export const telegramWebhookHandler: PayloadHandler = async (req) => {
   const { payload } = req
 
@@ -225,6 +265,19 @@ export const telegramWebhookHandler: PayloadHandler = async (req) => {
     if (submission.status && submission.status !== 'pending') {
       const already = submission.status === 'accepted' ? 'accepted' : 'declined'
 
+      // Still seeing Accept/Decline means the earlier edit never landed (the
+      // request died or Telegram refused it), so repair the message now.
+      await showDecidedMessage({
+        payload,
+        submission,
+        target,
+        status: already,
+        decidedBy: submission.decidedBy || 'Someone',
+        decidedAt: submission.decidedAt ? new Date(submission.decidedAt) : new Date(),
+        sheetFailed: submission.sheetSyncStatus === 'failed',
+        calendarFailed: submission.calendarSyncStatus === 'failed',
+      })
+
       await answerCallbackQuery({
         callbackQueryId: query.id,
         text: `${submission.decidedBy || 'Someone'} has already ${already} this request`,
@@ -283,6 +336,13 @@ export const telegramWebhookHandler: PayloadHandler = async (req) => {
       },
     })
 
+    const status = decision === 'accept' ? 'accepted' : 'declined'
+
+    // Take the Accept/Decline buttons away as soon as the decision is claimed.
+    // The calendar, sheet and email below are slow and can fail; the message
+    // must not keep offering a decision that has already been made.
+    await showDecidedMessage({ payload, submission, target, status, decidedBy, decidedAt })
+
     // The calendar follows the decision in this same request rather than on a
     // five-minute poll, so an approval is visible as soon as it is made.
     const calendar = await syncAndRecordCalendar({
@@ -337,32 +397,19 @@ export const telegramWebhookHandler: PayloadHandler = async (req) => {
       decider: { name: decidedBy, email: actor.email, telegram: actor.username },
     })
 
-    if (submission.telegramMessageId) {
-      const body = buildRequestMessage(
-        (submission.requestData ?? {}) as AccessRequestBody,
+    // Only edit again when something needs flagging on the message.
+    if (sheetError || !calendar.ok || !email.ok) {
+      await showDecidedMessage({
+        payload,
+        submission,
         target,
-        { overlapWarning: submission.overlapWarning },
-      )
-
-      const edited = await editTelegramMessage({
-        messageId: submission.telegramMessageId,
-        text: buildDecidedMessage({
-          body,
-          status: decision === 'accept' ? 'accepted' : 'declined',
-          decidedBy,
-          decidedAt,
-          sheetFailed: Boolean(sheetError),
-          calendarFailed: !calendar.ok,
-          emailFailed: !email.ok,
-        }),
-        // Either outcome can be taken back by the committee, so both carry the
-        // reopen button.
-        replyMarkup: buildReopenKeyboard(submissionId),
+        status,
+        decidedBy,
+        decidedAt,
+        sheetFailed: Boolean(sheetError),
+        calendarFailed: !calendar.ok,
+        emailFailed: !email.ok,
       })
-
-      if (!edited.success) {
-        payload.logger.error(`Failed to edit Telegram message: ${edited.error}`)
-      }
     }
 
     await answerCallbackQuery({

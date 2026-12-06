@@ -177,23 +177,47 @@ const callTelegram = async (
     return { success: false, error: 'Telegram not configured' }
   }
 
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${config.botToken}/${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
+  let lastError = ''
 
-    const data = (await response.json()) as TelegramResponse
-
-    if (!data.ok) {
-      return { success: false, error: data.description }
+  // Only network failures are retried ("fetch failed": a dropped connection or
+  // DNS blip). An answer from Telegram, even a refusal, is final. Every method
+  // that goes through here (edits, callback answers) is safe to repeat.
+  for (let attempt = 0; attempt < RETRY_DELAYS_MS.length + 1; attempt++) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt - 1]))
     }
 
-    return { success: true }
-  } catch (error) {
-    return { success: false, error: String(error) }
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${config.botToken}/${method}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(10_000),
+      })
+
+      const data = (await response.json()) as TelegramResponse
+
+      if (!data.ok) {
+        return { success: false, error: data.description }
+      }
+
+      return { success: true }
+    } catch (error) {
+      lastError = describeNetworkError(error)
+    }
   }
+
+  return { success: false, error: `${lastError} (after ${RETRY_DELAYS_MS.length + 1} attempts)` }
+}
+
+const RETRY_DELAYS_MS = [500, 2000]
+
+/** "fetch failed" alone says nothing; the reason (ECONNRESET, ETIMEDOUT...) is in the cause. */
+const describeNetworkError = (error: unknown): string => {
+  const cause = error instanceof Error ? (error.cause as { code?: string; message?: string }) : null
+  const detail = cause?.code || cause?.message
+
+  return detail ? `${String(error)}: ${detail}` : String(error)
 }
 
 /**
