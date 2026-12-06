@@ -8,7 +8,7 @@ export const revalidateHeader: GlobalAfterChangeHook = ({ doc, req: { payload, c
 
     // Revalidate all locale variants
     locales.forEach((locale) => {
-      revalidateTag(`global_header_${locale}`)
+      revalidateTag(`global_header_${locale}`, { expire: 0 })
     })
   }
 

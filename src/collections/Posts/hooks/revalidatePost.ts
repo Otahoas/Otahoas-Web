@@ -24,7 +24,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
         payload.logger.info(`Revalidating post at path: ${path}`)
         revalidatePath(path)
       }
-      revalidateTag('posts-sitemap')
+      revalidateTag('posts-sitemap', { expire: 0 })
     }
 
     // If the post was previously published, we need to revalidate the old path
@@ -41,7 +41,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
         payload.logger.info(`Revalidating old post at path: ${oldPath}`)
         revalidatePath(oldPath)
       }
-      revalidateTag('posts-sitemap')
+      revalidateTag('posts-sitemap', { expire: 0 })
     }
   }
   return doc
@@ -54,7 +54,7 @@ export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { 
       const path = `/${locale}/posts/${slug}`
       revalidatePath(path)
     }
-    revalidateTag('posts-sitemap')
+    revalidateTag('posts-sitemap', { expire: 0 })
   }
 
   return doc
