@@ -45,7 +45,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   if (!page) {
-    return <PayloadRedirects url={url} />
+    return <PayloadRedirects locale={locale as Locale} url={url} />
   }
 
   const { hero, layout } = page
@@ -57,7 +57,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       <PageClient />
       <SetAlternateLinks links={alternateLinks} />
       {/* Allows redirects for valid pages too */}
-      <PayloadRedirects disableNotFound url={url} />
+      <PayloadRedirects disableNotFound locale={locale as Locale} url={url} />
 
       {draft && <LivePreviewListener />}
 
