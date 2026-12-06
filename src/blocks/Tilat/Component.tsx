@@ -38,7 +38,7 @@ export const TilatBlock: React.FC<TilatBlockType> = (props) => {
             <div
               key={index}
               className={
-                'group relative flex flex-col rounded-lg border bg-card text-card-foreground shadow-sm transition-all ' +
+                'group relative flex flex-col rounded-lg border bg-card text-card-foreground shadow-xs transition-all ' +
                 (href
                   ? 'cursor-pointer hover:-translate-y-0.5 hover:border-primary hover:shadow-lg'
                   : 'hover:shadow-md')
@@ -47,7 +47,7 @@ export const TilatBlock: React.FC<TilatBlockType> = (props) => {
               {href && (
                 <Link
                   href={href}
-                  className="absolute inset-0 z-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="absolute inset-0 z-0 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                   aria-label={space.name || space.address || t('moreInfo')}
                 />
               )}
@@ -81,7 +81,7 @@ export const TilatBlock: React.FC<TilatBlockType> = (props) => {
               )}
 
               {href && (
-                <p className="mb-4 mt-auto px-6 text-sm text-foreground/70 transition-colors group-hover:text-foreground">
+                <p className="mt-auto mb-4 px-6 text-sm text-foreground/70 transition-colors group-hover:text-foreground">
                   {t('moreInfo')}{' '}
                   <span
                     aria-hidden

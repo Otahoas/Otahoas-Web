@@ -56,11 +56,11 @@ export const ImageScrollerBlock: React.FC<ImageScrollerBlockType> = (props) => {
           {/* Modal for enlarged image */}
           {selectedImageIndex !== null && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90 p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
               onClick={closeModal}
             >
               <button
-                className="absolute right-4 top-4 text-4xl text-white hover:text-gray-300"
+                className="absolute top-4 right-4 text-4xl text-white hover:text-gray-300"
                 onClick={closeModal}
                 aria-label="Close"
               >
@@ -116,7 +116,7 @@ export const ImageScrollerBlock: React.FC<ImageScrollerBlockType> = (props) => {
               <>
                 <button
                   onClick={handlePrevious}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg hover:bg-gray-100"
+                  className="absolute top-1/2 left-4 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg hover:bg-gray-100"
                   aria-label="Previous image"
                 >
                   <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -130,7 +130,7 @@ export const ImageScrollerBlock: React.FC<ImageScrollerBlockType> = (props) => {
                 </button>
                 <button
                   onClick={handleNext}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg hover:bg-gray-100"
+                  className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg hover:bg-gray-100"
                   aria-label="Next image"
                 >
                   <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

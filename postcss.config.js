@@ -1,7 +1,7 @@
 const config = {
   plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
+    // Tailwind 4 adds vendor prefixes itself, so autoprefixer is gone.
+    '@tailwindcss/postcss': {},
   },
 }
 

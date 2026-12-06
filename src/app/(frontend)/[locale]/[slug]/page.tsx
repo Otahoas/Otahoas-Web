@@ -53,7 +53,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   const alternateLinks = await getAlternateSlugs({ id: page.id, currentLocale: locale as Locale })
 
   return (
-    <article className="pb-24 pt-16">
+    <article className="pt-16 pb-24">
       <PageClient />
       <SetAlternateLinks links={alternateLinks} />
       {/* Allows redirects for valid pages too */}

@@ -47,7 +47,7 @@ export default async function Post({ params: paramsPromise }: Args) {
   const heroImageToRender = lightHeroImage ?? darkHeroImage
 
   return (
-    <article className="pb-16 pt-16">
+    <article className="pt-16 pb-16">
       <PageClient />
       <SetAlternateLinks links={alternateLinks} />
 

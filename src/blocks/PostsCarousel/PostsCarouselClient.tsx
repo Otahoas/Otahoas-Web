@@ -158,7 +158,7 @@ export const PostsCarouselClient: React.FC<PostsCarouselClientProps> = ({ posts,
                     )}
                   </div>
                   <div className="p-4">
-                    <h3 className="text-lg font-semibold leading-snug">
+                    <h3 className="text-lg leading-snug font-semibold">
                       {post.title || 'Untitled post'}
                     </h3>
                     {post.publishedAt && (

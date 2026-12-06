@@ -73,7 +73,7 @@ export const ContentWithBannerBlock: React.FC<ContentWithBannerBlockProps> = ({
               )}
             >
               <div className={cn('contents lg:flex lg:flex-col lg:gap-4', ratioClasses.left)}>
-                <h2 className="order-1 text-4xl font-semibold leading-tight">{item.title}</h2>
+                <h2 className="order-1 text-4xl leading-tight font-semibold">{item.title}</h2>
 
                 <div className="order-3">
                   {item.richText && <RichText data={item.richText} enableGutter={false} />}

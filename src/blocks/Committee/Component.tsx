@@ -93,7 +93,7 @@ export const CommitteeBlock: React.FC<CommitteeBlockProps> = (props) => {
 
                 {/* Text area */}
                 <div className="p-3">
-                  <h3 className="font-semibold leading-tight">{member.name}</h3>
+                  <h3 className="leading-tight font-semibold">{member.name}</h3>
                   {member.title && (
                     <p className="mt-0.5 text-sm text-white/70 dark:text-muted-foreground">
                       {member.title}
