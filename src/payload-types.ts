@@ -118,12 +118,14 @@ export interface Config {
     footer: Footer;
     'reservation-settings': ReservationSetting;
     'reservation-emails': ReservationEmail;
+    instagram: Instagram;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'reservation-settings': ReservationSettingsSelect<false> | ReservationSettingsSelect<true>;
     'reservation-emails': ReservationEmailsSelect<false> | ReservationEmailsSelect<true>;
+    instagram: InstagramSelect<false> | InstagramSelect<true>;
   };
   locale: 'fi' | 'en';
   widgets: {
@@ -223,6 +225,7 @@ export interface Page {
     | ImageScrollerBlock
     | ContentWithBannerBlock
     | PostsCarouselBlock
+    | InstagramFeedBlock
   )[];
   meta?: {
     title?: string | null;
@@ -1103,6 +1106,23 @@ export interface PostsCarouselBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InstagramFeedBlock".
+ */
+export interface InstagramFeedBlock {
+  /**
+   * Optional title shown above the posts
+   */
+  title?: string | null;
+  /**
+   * How many of the latest posts to show. The token is set in Globals → Instagram.
+   */
+  limit?: ('4' | '6' | '8' | '12') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'instagramFeed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reservation-targets".
  */
 export interface ReservationTarget {
@@ -1579,6 +1599,7 @@ export interface PagesSelect<T extends boolean = true> {
         imageScroller?: T | ImageScrollerBlockSelect<T>;
         contentWithBanner?: T | ContentWithBannerBlockSelect<T>;
         postsCarousel?: T | PostsCarouselBlockSelect<T>;
+        instagramFeed?: T | InstagramFeedBlockSelect<T>;
       };
   meta?:
     | T
@@ -1846,6 +1867,16 @@ export interface ContentWithBannerBlockSelect<T extends boolean = true> {
  * via the `definition` "PostsCarouselBlock_select".
  */
 export interface PostsCarouselBlockSelect<T extends boolean = true> {
+  title?: T;
+  limit?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InstagramFeedBlock_select".
+ */
+export interface InstagramFeedBlockSelect<T extends boolean = true> {
   title?: T;
   limit?: T;
   id?: T;
@@ -2504,6 +2535,35 @@ export interface ReservationEmail {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "instagram".
+ */
+export interface Instagram {
+  id: number;
+  /**
+   * Long-lived token from the Meta developer app (Instagram API with Instagram Login). Paste it once: the site renews it by itself. Posts appear on the next page view.
+   */
+  accessToken?: string | null;
+  /**
+   * Why the last refresh failed, if it did. The site keeps showing the last posts it fetched. If this says the token is invalid, paste a new one.
+   */
+  lastError?: string | null;
+  username?: string | null;
+  fetchedAt?: string | null;
+  tokenRenewedAt?: string | null;
+  posts?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2588,6 +2648,21 @@ export interface ReservationEmailsSelect<T extends boolean = true> {
         subject?: T;
         intro?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "instagram_select".
+ */
+export interface InstagramSelect<T extends boolean = true> {
+  accessToken?: T;
+  lastError?: T;
+  username?: T;
+  fetchedAt?: T;
+  tokenRenewedAt?: T;
+  posts?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

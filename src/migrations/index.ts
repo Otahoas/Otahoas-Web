@@ -18,6 +18,7 @@ import * as migration_20261011_223554_add_calendar_sync from './20261011_223554_
 import * as migration_20261011_224532_add_general_calendar_setting from './20261011_224532_add_general_calendar_setting'
 import * as migration_20261019_194522_add_reservation_emails from './20261019_194522_add_reservation_emails'
 import * as migration_20261128_143422_payload_3_94 from './20261128_143422_payload_3_94'
+import * as migration_20261206_181335_add_instagram_feed from './20261206_181335_add_instagram_feed'
 
 export const migrations = [
   {
@@ -119,5 +120,10 @@ export const migrations = [
     up: migration_20261128_143422_payload_3_94.up,
     down: migration_20261128_143422_payload_3_94.down,
     name: '20261128_143422_payload_3_94',
+  },
+  {
+    up: migration_20261206_181335_add_instagram_feed.up,
+    down: migration_20261206_181335_add_instagram_feed.down,
+    name: '20261206_181335_add_instagram_feed',
   },
 ]
