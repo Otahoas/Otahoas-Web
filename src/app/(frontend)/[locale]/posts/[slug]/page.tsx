@@ -36,7 +36,7 @@ export default async function Post({ params: paramsPromise }: Args) {
   const post = await queryPostBySlug({ slug: decodedSlug, locale: locale as Locale })
   const abstractText = post?.abstract
 
-  if (!post) return <PayloadRedirects url={url} />
+  if (!post) return <PayloadRedirects locale={locale as Locale} url={url} />
 
   const alternateLinks = await getAlternateSlugs({ id: post.id, currentLocale: locale as Locale })
   const lightHeroImage =
@@ -52,7 +52,7 @@ export default async function Post({ params: paramsPromise }: Args) {
       <SetAlternateLinks links={alternateLinks} />
 
       {/* Allows redirects for valid pages too */}
-      <PayloadRedirects disableNotFound url={url} />
+      <PayloadRedirects disableNotFound locale={locale as Locale} url={url} />
 
       {draft && <LivePreviewListener />}
 
