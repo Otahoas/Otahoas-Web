@@ -31,7 +31,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, locale }) => {
 
   return (
     <header
-      className="container relative z-20"
+      className="relative z-20 container"
       {...(headerTheme ? { 'data-theme': headerTheme } : {})}
     >
       <div className="flex items-center justify-between py-4 md:py-8">
@@ -58,7 +58,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, locale }) => {
 
       {/* Mobile nav */}
       {mobileMenuOpen && (
-        <div className="border-t pb-4 pt-4 md:hidden">
+        <div className="border-t pt-4 pb-4 md:hidden">
           <nav className="flex flex-col gap-4">
             <HeaderNav data={data} locale={locale} mobile />
             <LanguageSwitcher locale={locale} />

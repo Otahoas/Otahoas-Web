@@ -39,7 +39,7 @@ export default async function Page({ params }: Args) {
   })
 
   return (
-    <div className="pb-24 pt-24">
+    <div className="pt-24 pb-24">
       <PageClient />
       <div className="container mb-16">
         <div className="prose max-w-none dark:prose-invert">

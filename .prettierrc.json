@@ -3,5 +3,6 @@
   "trailingComma": "all",
   "printWidth": 100,
   "semi": false,
-  "plugins": ["prettier-plugin-tailwindcss"]
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./src/app/(frontend)/globals.css"
 }

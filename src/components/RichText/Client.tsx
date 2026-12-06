@@ -87,7 +87,7 @@ export default function RichTextClient(props: Props) {
         {
           container: enableGutter,
           'max-w-none': !enableGutter,
-          'prose mx-auto md:prose-md dark:prose-invert': enableProse,
+          'mx-auto prose md:prose-md dark:prose-invert': enableProse,
         },
         className,
       )}
