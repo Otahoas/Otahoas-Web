@@ -18,6 +18,9 @@ const nextConfig = {
     // so media files may carry any query; everything else must have none.
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '**', search: '' }],
     remotePatterns: [
+      // Instagram feed images (src/blocks/InstagramFeed)
+      { protocol: 'https', hostname: '**.cdninstagram.com' },
+      { protocol: 'https', hostname: '**.fbcdn.net' },
       ...[NEXT_PUBLIC_SERVER_URL, 'https://otahoas.fi'].map((item) => {
         const url = new URL(item)
 

@@ -8,6 +8,7 @@ import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { CalendarEmbed } from '../../blocks/CalendarEmbed/config'
+import { InstagramFeed } from '../../blocks/InstagramFeed/config'
 import { AccessRequestForm } from '../../blocks/AccessRequestForm/config'
 import { Committee } from '../../blocks/Committee/config'
 import { ContactInfo } from '../../blocks/ContactInfo/config'
@@ -95,6 +96,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 ImageScroller,
                 ContentWithBanner,
                 PostsCarousel,
+                InstagramFeed,
               ],
               required: true,
               admin: {

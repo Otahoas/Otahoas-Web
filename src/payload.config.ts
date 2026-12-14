@@ -16,6 +16,7 @@ import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { ReservationSettings } from './globals/ReservationSettings/config'
 import { ReservationEmails } from './globals/ReservationEmails/config'
+import { Instagram } from './globals/Instagram/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -112,7 +113,7 @@ export default buildConfig({
         },
       })
     : undefined,
-  globals: [Header, Footer, ReservationSettings, ReservationEmails],
+  globals: [Header, Footer, ReservationSettings, ReservationEmails, Instagram],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

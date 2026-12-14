@@ -16,6 +16,7 @@ import { TilatBlock } from '@/blocks/Tilat/Component'
 import { ImageScrollerBlock } from '@/blocks/ImageScroller/Component'
 import { ContentWithBannerBlock } from '@/blocks/ContentWithBanner/Component'
 import { PostsCarouselBlock } from '@/blocks/PostsCarousel/Component'
+import { InstagramFeedBlock } from '@/blocks/InstagramFeed/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -31,6 +32,7 @@ const blockComponents = {
   imageScroller: ImageScrollerBlock,
   contentWithBanner: ContentWithBannerBlock,
   postsCarousel: PostsCarouselBlock,
+  instagramFeed: InstagramFeedBlock,
 }
 
 export const RenderBlocks: React.FC<{
