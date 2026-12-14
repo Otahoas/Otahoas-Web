@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '../access/authenticated'
+import { resendTelegramHandler } from '../endpoints/resendTelegram'
 
 export const AccessRequestSubmissions: CollectionConfig = {
   slug: 'access-request-submissions',
@@ -15,7 +16,30 @@ export const AccessRequestSubmissions: CollectionConfig = {
     read: authenticated,
     update: authenticated,
   },
+  endpoints: [
+    {
+      path: '/:id/resend-telegram',
+      method: 'post',
+      handler: resendTelegramHandler,
+    },
+  ],
   fields: [
+    {
+      // Only for a request whose Telegram message never went out; the endpoint
+      // checks the same conditions again before sending.
+      name: 'resendTelegram',
+      type: 'ui',
+      admin: {
+        condition: (data) =>
+          Boolean(data?.id) &&
+          data?.emailStatus !== 'sent' &&
+          !data?.telegramMessageId &&
+          (data?.status ?? 'pending') === 'pending',
+        components: {
+          Field: '@/components/ResendTelegramButton#ResendTelegramButton',
+        },
+      },
+    },
     {
       name: 'target',
       type: 'relationship',

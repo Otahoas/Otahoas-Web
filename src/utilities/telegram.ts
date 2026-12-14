@@ -127,27 +127,13 @@ export const sendTelegramMessageWithResult = async (
     }
   }
 
-  const { botToken, chatId } = config
-  const url = `https://api.telegram.org/bot${botToken}/sendMessage`
-  const body = buildRequestBody(chatId, options)
+  const result = await callTelegram('sendMessage', buildRequestBody(config.chatId, options))
 
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-
-    const data = (await response.json()) as TelegramResponse
-
-    if (!data.ok) {
-      return { success: false, error: data.description }
-    }
-
-    return { success: true, messageId: data.result?.message_id }
-  } catch (error) {
-    return { success: false, error: String(error) }
+  if (!result.success) {
+    return { success: false, error: result.error }
   }
+
+  return { success: true, messageId: result.messageId }
 }
 
 /**
@@ -170,7 +156,7 @@ export const isTelegramConfigured = (): boolean => {
 const callTelegram = async (
   method: string,
   body: Record<string, string | number | boolean>,
-): Promise<{ success: boolean; error?: string }> => {
+): Promise<{ success: boolean; messageId?: number; error?: string }> => {
   const config = getConfig()
 
   if (!config) {
@@ -180,8 +166,13 @@ const callTelegram = async (
   let lastError = ''
 
   // Only network failures are retried ("fetch failed": a dropped connection or
-  // DNS blip). An answer from Telegram, even a refusal, is final. Every method
-  // that goes through here (edits, callback answers) is safe to repeat.
+  // DNS blip). An answer from Telegram, even a refusal, is final.
+  //
+  // Edits and callback answers are safe to repeat. sendMessage is not quite:
+  // if the connection drops after Telegram has the message, the retry posts it
+  // a second time. That is accepted, because the buttons on either copy decide
+  // the same submission, and a duplicate is far better than a reservation
+  // request that nobody ever sees.
   for (let attempt = 0; attempt < RETRY_DELAYS_MS.length + 1; attempt++) {
     if (attempt > 0) {
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt - 1]))
@@ -201,7 +192,7 @@ const callTelegram = async (
         return { success: false, error: data.description }
       }
 
-      return { success: true }
+      return { success: true, messageId: data.result?.message_id }
     } catch (error) {
       lastError = describeNetworkError(error)
     }

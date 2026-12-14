@@ -1,15 +1,8 @@
 import type { PayloadHandler } from 'payload'
-import { sendTelegramMessageWithResult, isTelegramConfigured } from '@/utilities/telegram'
-import {
-  buildDecisionKeyboard,
-  buildRequestMessage,
-  formatDateFinnish,
-  type AccessRequestBody,
-} from '@/utilities/reservationMessage'
-import { recordPendingReservation } from '@/utilities/reservationSheet'
+import { isTelegramConfigured } from '@/utilities/telegram'
+import { formatDateFinnish, type AccessRequestBody } from '@/utilities/reservationMessage'
 import { findOverlappingRequests, parseRange } from '@/utilities/reservationOverlap'
-import { syncAndRecordCalendar } from '@/utilities/reservationCalendar'
-import { sendReservationEmail } from '@/utilities/reservationEmail'
+import { notifyKeyholders } from '@/utilities/reservationNotify'
 
 export const accessRequestHandler: PayloadHandler = async (req) => {
   const { payload } = req
@@ -118,10 +111,8 @@ export const accessRequestHandler: PayloadHandler = async (req) => {
       }
     }
 
-    // Build Telegram message
-    const telegramMessage = buildRequestMessage(body, target, { overlapWarning })
-
-    // Create submission record first
+    // Create submission record first, so a request survives a Telegram outage
+    // and an admin can resend it from the submission.
     const submission = await payload.create({
       collection: 'access-request-submissions',
       data: {
@@ -139,81 +130,9 @@ export const accessRequestHandler: PayloadHandler = async (req) => {
       },
     })
 
-    // Send message to Telegram
-    try {
-      const sent = await sendTelegramMessageWithResult({
-        text: telegramMessage,
-        topicId: target.telegramTopicId,
-        replyMarkup: buildDecisionKeyboard(submission.id),
-      })
+    const notified = await notifyKeyholders({ payload, submission, target })
 
-      if (!sent.success) {
-        throw new Error(sent.error || 'Failed to send Telegram message')
-      }
-
-      // Store the message ID so the webhook can edit this message on a decision
-      await payload.update({
-        collection: 'access-request-submissions',
-        id: submission.id,
-        data: {
-          emailStatus: 'sent',
-          telegramMessageId: sent.messageId ? String(sent.messageId) : undefined,
-        },
-      })
-
-      // The pending booking shows in the calendar at once, marked unconfirmed.
-      await syncAndRecordCalendar({ payload, submission, target })
-
-      // The sheet is a mirror, so a failure here must not fail the request.
-      // A decision later appends the row if it turns out to be missing.
-      try {
-        const { rowNumber } = await recordPendingReservation({ submission, target })
-
-        await payload.update({
-          collection: 'access-request-submissions',
-          id: submission.id,
-          data: { sheetSyncStatus: 'written', sheetRowNumber: rowNumber },
-        })
-      } catch (error) {
-        const sheetError = error instanceof Error ? error.message : String(error)
-
-        payload.logger.error(
-          `Failed to write pending reservation ${submission.id} to the sheet: ${sheetError}`,
-        )
-
-        await payload.update({
-          collection: 'access-request-submissions',
-          id: submission.id,
-          data: { sheetSyncStatus: 'failed', sheetError },
-        })
-      }
-
-      // A confirmation the request arrived. A failure is recorded on the
-      // submission but does not fail the request, which already reached Telegram.
-      await sendReservationEmail({ payload, submission, target, type: 'received' })
-
-      return Response.json({
-        success: true,
-        message:
-          language === 'fi'
-            ? 'Käyttöpyyntö lähetetty onnistuneesti'
-            : 'Access request sent successfully',
-      })
-    } catch (sendError) {
-      const errorMessage = sendError instanceof Error ? sendError.message : 'Unknown error'
-
-      // Update submission with error
-      await payload.update({
-        collection: 'access-request-submissions',
-        id: submission.id,
-        data: {
-          emailStatus: 'failed',
-          errorMessage,
-        },
-      })
-
-      payload.logger.error(`Failed to send Telegram message: ${errorMessage}`)
-
+    if (!notified.ok) {
       return Response.json(
         {
           success: false,
@@ -225,6 +144,14 @@ export const accessRequestHandler: PayloadHandler = async (req) => {
         { status: 500 },
       )
     }
+
+    return Response.json({
+      success: true,
+      message:
+        language === 'fi'
+          ? 'Käyttöpyyntö lähetetty onnistuneesti'
+          : 'Access request sent successfully',
+    })
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     payload.logger.error(`Access request error: ${errorMessage}`)
